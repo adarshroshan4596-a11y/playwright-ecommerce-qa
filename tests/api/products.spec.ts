@@ -109,4 +109,23 @@ test('Negative Scenario: Create Product with Invalid Data', async ({ request }) 
   // 2. EXPECTATION: 400 Bad Request
   expect(response.status()).toBe(400);
 });
+
+test('GET /products - Filter by Price Range', async ({ request }) => {
+  // Testing if the API correctly filters items between $10 and $50
+  const response = await request.get('https://api.escuelajs.co/api/v1/products/', {
+    params: {
+      price_min: 10,
+      price_max: 50
+    }
+  });
+
+  expect(response.ok()).toBeTruthy();
+  const products = await response.json();
+  
+  // Verify every single item in the list fits our price rule
+  for (const product of products) {
+    expect(product.price).toBeGreaterThanOrEqual(10);
+    expect(product.price).toBeLessThanOrEqual(50);
+  }
+});
 });
